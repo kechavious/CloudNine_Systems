@@ -117,15 +117,14 @@ def slides():
     text(52, 102, "The dashboard groups posted amounts by consuming client and invoice amounts by payer.", 16)
     pdf.showPage()
 
-    page(7, "WEB DEMO", "Two views over the same data",
-         "The Python server restores SQLite and executes the nine SQL queries")
-    card(52, 237, 419, "Operations",
-         ["Compare available capacity and downtime.", "Trace the Atlas Labs shortfall and replacement."])
-    card(489, 237, 419, "Billing",
-         ["Compare usage estimates, fees and credits.", "Trace payer shares and review open charges."])
-    text(52, 166, "Start the demo", 20, accent, True)
-    text(52, 128, "python3 app.py", 23, ink, True)
-    text(52, 92, "Open http://127.0.0.1:8000 in a browser.", 16)
+    page(7, "WEB DEMO", "CloudNine dashboard",
+         "Open the Atlas Labs replacement in Operations, then follow the link to Billing.")
+    pdf.drawImage(str(OUT / "assets/operations.png"), 52, 56, width=568, height=290,
+                  preserveAspectRatio=True, anchor="n")
+    text(648, 316, "Run in Ed Workspaces", 20, accent, True)
+    text(648, 277, "cd ~/CloudNine_Systems", 14, ink, True)
+    text(648, 250, "python3 app.py --host 0.0.0.0", 14, ink, True)
+    text(648, 202, "Open Web Preview on port 8000.", 15)
     pdf.showPage()
 
     page(8, "VALIDATION AND SCOPE", "What we verified",
