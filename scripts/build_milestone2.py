@@ -6,7 +6,10 @@ from pathlib import Path
 import re
 import sqlite3
 
-from seed_milestone2 import ATLAS, main as seed_main
+if __package__:
+    from .seed_milestone2 import ATLAS, main as seed_main
+else:
+    from seed_milestone2 import ATLAS, main as seed_main
 
 ROOT = Path(__file__).resolve().parents[1]
 SQL = ROOT / "sql/milestone2"
@@ -252,7 +255,7 @@ def bars(rows, first, second, unit):
     )
 
 
-def wireframe(results, focal, shares):
+def render_dashboard(results, focal, shares):
     compute_capacity = [r for r in results["Q1"] if r["resource_type"] == "Compute"]
     capacity_map = sorted(((r["data_center"], r["allocated_vcpu"], r["free_vcpu"])
                           for r in compute_capacity), key=lambda row: -row[2])
@@ -329,8 +332,7 @@ def wireframe(results, focal, shares):
                                            ("issue", "Issue"))),
     }
     template = (Path(__file__).with_name("milestone2_wireframe.html")).read_text(encoding="utf-8")
-    page = re.sub(r"@@([A-Z_]+)@@", lambda match: sections[match.group(1)], template)
-    (DOCS / "Group4_Wireframe.html").write_text(page, encoding="utf-8")
+    return re.sub(r"@@([A-Z_]+)@@", lambda match: sections[match.group(1)], template)
 
 
 def main():
@@ -364,7 +366,7 @@ def main():
 
     EXPORT.write_text(dump, encoding="utf-8")
     write_evidence(results, statements, counts, focal, shares)
-    wireframe(results, focal, shares)
+    (DOCS / "Group4_Wireframe.html").write_text(render_dashboard(results, focal, shares), encoding="utf-8")
     print(f"Restored {len(counts)} tables and {sum(counts.values()):,} rows. Zero integrity violations.")
     print("Query rows:", ", ".join(f"{key}={len(rows)}" for key, rows in results.items()))
     print("Checked outage/recovery, interval clipping, correction/pricing, split shares and invoice issuance.")

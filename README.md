@@ -2,6 +2,20 @@
 
 A 20-table database design for a cloud infrastructure information system, organized around a practical two-page Operations and Billing website. Milestone 2 implements the database in SQLite with six months of synthetic data, nine analytical queries, and an Operations and Billing wireframe.
 
+## Final submission
+
+- [Group presentation (PDF)](output/final/Group4_Final_Presentation.pdf)
+- [Final ERD (PDF)](output/final/Group4_Final_ERD.pdf), with an overview and four domain views generated from the SQLite DDL
+- [Final analysis (PDF)](output/final/Group4_Final_Analysis.pdf)
+- [SQLite database export](output/db/Group4_Initial_Export.sql)
+- [Ed workspace](https://edstem.org/us/courses/105050/workspaces/p1WLiU83OWHcmzL3CnNzyHbgZmEZtgV7)
+
+Run `python3 app.py` from the repository root and open `http://127.0.0.1:8000`.
+For an Ed web preview, run `python3 app.py --host 0.0.0.0 --port 8000` and preview port 8000.
+The dashboard uses Python 3.10+ and SQLite 3.38+ with no third-party runtime dependencies.
+Use `python3 scripts/build_milestone2.py` to rebuild and validate the SQLite export.
+The final PDF sources are in `scripts/build_final.py` and `docs/Group4_Final_Analysis.md`.
+
 ## Milestone 2
 
 - [Group 4 submission package (ZIP)](output/Group4_Milestone2_Submission.zip)
@@ -74,8 +88,8 @@ Run `python scripts/build_milestone1.py` with reportlab and svglib installed. Gr
 
 ## Milestones and remaining work
 
-Milestone 1 includes the ERD, analysis and team plan. Milestone 2 includes the populated 20-table database, nine queries and the wireframe. The final project calls for a database-backed web interface, final source and a presentation. The [website plan](docs/milestone1/Group4_Website_Plan.md) specifies responsibilities and verification rules.
+Milestone 1 includes the ERD, analysis and team plan. Milestone 2 includes the populated 20-table database, nine queries and the wireframe. The final project includes the database-backed Operations and Billing dashboard, the final analysis and ERD, and the presentation. The [website plan](docs/milestone1/Group4_Website_Plan.md) specifies responsibilities and verification rules.
 
-Before submission, add member GitHub accounts, obtain acceptance of assignments, confirm shared access and ensure the instructor can open the repository. Course deadline, meeting times and member acknowledgment remain pending; they are not claimed as completed.
+Before submission, add member GitHub accounts, obtain acceptance of assignments, confirm shared access and ensure the instructor can open the repository. The final Brightspace deadline is December 8, 2026 at 11:00 a.m. New York time.
 
 The original [project requirements](Group%20Project%20-%20DB.pdf) and [CloudNine scenario](Group%20Project_%20CloudNine%20Systems.pdf) are retained unchanged. Earlier designs remain in Git history.

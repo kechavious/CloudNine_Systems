@@ -1,5 +1,6 @@
 from pathlib import Path
-import re, html, subprocess
+import re, html, subprocess, sys
+import sqlite3
 import xml.etree.ElementTree as ET
 from reportlab.pdfgen import canvas
 from reportlab.lib import colors
@@ -10,7 +11,10 @@ from reportlab.lib.pagesizes import letter
 from reportlab.graphics import renderPDF
 from svglib.svglib import svg2rlg
 ROOT=Path(__file__).resolve().parents[1]
+FINAL = '--final' in sys.argv
 DOC=ROOT/'docs/milestone1'; OUT=ROOT/'output/pdf'; TMP=ROOT/'tmp/pdfs'
+if FINAL:
+ DOC=TMP/'final_metadata'; OUT=ROOT/'output/final'
 for p in (DOC,OUT,TMP): p.mkdir(parents=True,exist_ok=True)
 # field:type; arrows identify the referenced PK; ? means nullable.
 raw={'Clients and people': {'client': 'clientId:int '
@@ -65,6 +69,25 @@ for module,tables in raw.items():
    if '->' in desc:
     desc,target=desc.split('->'); target=target.rstrip('?').strip()
    schema[name].append(dict(name=field,type=desc.split()[0].rstrip('?'),pk='PK' in desc,fk=target,nullable='?' in f,unique=(name,field) in unique_attributes))
+if FINAL:
+ db = sqlite3.connect(':memory:')
+ db.executescript((ROOT/'sql/milestone2/01_schema.sql').read_text())
+ tables = {name for (name,) in db.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
+ assert tables == set(schema)
+ for name in schema:
+  fks = {row[3]: row[2] for row in db.execute(f'PRAGMA foreign_key_list({name})')}
+  unique_columns = set()
+  for _, index, unique, _, partial in db.execute(f'PRAGMA index_list({name})'):
+   if unique and not partial:
+    columns = list(db.execute(f'PRAGMA index_info("{index}")'))
+    if len(columns) == 1:
+     unique_columns.add(columns[0][2])
+  schema[name] = [
+   dict(name=col, type=typ, pk=bool(pk), fk=fks.get(col),
+        nullable=not (required or pk), unique=col in unique_columns)
+   for _, col, typ, required, _, pk in db.execute(f'PRAGMA table_info({name})')
+  ]
+ db.close()
 for name,fs in schema.items():
  assert any(f['pk'] for f in fs),name
  for f in fs:
@@ -135,7 +158,7 @@ def graph(names,overview=False):
  dot=['digraph G {','graph [rankdir=TB, bgcolor="white", nodesep=1.0, ranksep=1.15, splines=ortho, pad=0.25, outputorder=edgesfirst];','node [shape=plain, fontname="Helvetica"];','edge [fontname="Helvetica", fontsize=11, color="#333333", arrowsize=0.85, labeldistance=2.0];']
  if overview:
   dot[1]=dot[1].replace('rankdir=TB','rankdir=LR').replace('ranksep=1.15','ranksep=1.6')
-  dot.append('graph [label="CloudNine Systems - connected ERD overview\\n20 entities | 37 relationships | A: Gordon Chau | B: Lujun Lyu | C: Haochen Zhang | D: Yi Wang", labelloc=t, fontsize=24, fontname="Helvetica"];')
+  dot.append('graph [label="CloudNine Systems - connected ERD overview\\n20 entities | RELCOUNT relationships | A: Gordon Chau | B: Lujun Lyu | C: Haochen Zhang | D: Yi Wang", labelloc=t, fontsize=24, fontname="Helvetica"];')
  if not overview:
   member=owner[names[0]]
   dot.append(f'graph [label="{members[member]} | Member {member}", labelloc=t, fontsize=16, fontname="Helvetica"];')
@@ -165,7 +188,7 @@ def graph(names,overview=False):
 
    dot.append(f'{source} -> {destination} [{attrs}];')
  dot.append('}')
- return '\n'.join(dot)
+ return '\n'.join(dot).replace('RELCOUNT', str(sum(bool(f['fk']) for fs in schema.values() for f in fs)))
 (TMP/'overview.dot').write_text(graph(list(schema),True))
 for member,(_,names) in views.items():
  (TMP/f'owner_{member}.dot').write_text(graph(names))
@@ -245,7 +268,7 @@ for member,(_,names) in views.items():
  svg=(TMP/f'owner_{member}.svg').read_text()
  assert svg.count('class="node"')==len(names)+len(external)+(2 if 'resource_state' in names else 0),member
  assert svg.count('class="edge"')==sum(bool(f['fk']) for name in names for f in schema[name]),member
-svgout=ROOT/'output/svg';svgout.mkdir(parents=True,exist_ok=True)
+svgout=DOC if FINAL else ROOT/'output/svg';svgout.mkdir(parents=True,exist_ok=True)
 # The overview contains one node per entity and every FK, including cross-domain links.
 overview=(TMP/'overview.svg').read_text()
 assert overview.count('class="node"')==N
@@ -307,7 +330,7 @@ def pdf_text(md,path):
  story=grouped
  SimpleDocTemplate(str(path),pagesize=letter,invariant=1,allowSplitting=1,rightMargin=48,leftMargin=48,topMargin=48,bottomMargin=48).build(story,onFirstPage=footer,onLaterPages=footer)
 # Assignment-style diagrams: four readable domain views.
-c=canvas.Canvas(str(OUT/'Group4_ERD.pdf'),invariant=1)
+c=canvas.Canvas(str(OUT/('Group4_Final_ERD.pdf' if FINAL else 'Group4_ERD.pdf')),invariant=1)
 c.setTitle('Group 4 - CloudNine Systems - ER diagram')
 pages=[(f'owner_{member}',title+' - ER diagram',f'{members[member]} | Member {member} | {len(names)} tables; shaded boxes reference another domain') for member,(title,names) in views.items()]
 for page,(file,title,subtitle) in enumerate(pages,1):
@@ -332,6 +355,14 @@ for page,(file,title,subtitle) in enumerate(pages,1):
  for i,note in enumerate(notes):c.setFont('Helvetica',10);c.drawString(50,111-i*15,note)
  c.setFont('Helvetica',9);c.drawRightString(w-50,20,f'Group 4 | {page} / {len(pages)}');c.showPage()
 c.save()
+if FINAL:
+ from pypdf import PdfWriter
+ combined = PdfWriter()
+ combined.append(str(OUT/'Group4_ERD_Overview.pdf'))
+ combined.append(str(OUT/'Group4_Final_ERD.pdf'))
+ combined.write(str(OUT/'Group4_Final_ERD.pdf'))
+ (OUT/'Group4_ERD_Overview.pdf').unlink()
+ sys.exit(0)
 for member in views:
  (svgout/f'Group4_ERD_{member}.svg').write_text((TMP/f'owner_{member}.svg').read_text())
 report=(DOC/'Group4_Analysis_Draft.md').read_text()
