@@ -45,12 +45,12 @@ The Atlas Labs example connects both dashboard views. A failed Ashburn asset lea
 
 - [Milestone 1 report (PDF)](output/pdf/Group4_Milestone1.pdf)
 - [Four-domain ERD (PDF)](output/pdf/Group4_ERD.pdf) and [connected overview (PDF)](output/pdf/Group4_ERD_Overview.pdf)
-- [Design analysis (PDF)](output/pdf/Group4_Analysis_Draft.pdf) and [website and query plan](docs/milestone1/Group4_Website_Plan.md)
+- [Design analysis](docs/milestone1/Group4_Analysis_Draft.md) and [website and query plan](docs/milestone1/Group4_Website_Plan.md)
 - [Editable ERD and design sources](docs/milestone1/)
 
 ### Milestone 2 · SQLite implementation and query evidence
 
-- [Milestone 2 report (PDF)](output/pdf/Group4_Milestone2.pdf) and [submission package (ZIP)](output/Group4_Milestone2_Submission.zip)
+- [Milestone 2 report (PDF)](output/pdf/Group4_Milestone2.pdf)
 - [Implementation notes and restore instructions](docs/milestone2/Group4_Milestone2.md)
 - [Schema](sql/milestone2/01_schema.sql), [seed data](sql/milestone2/02_seed.sql), [nine queries](sql/milestone2/03_queries.sql) and [integrity audit](sql/milestone2/04_validate.sql)
 - [Populated database export (SQL)](output/db/Group4_Initial_Export.sql) and [executed query evidence](docs/milestone2/Group4_Query_Evidence.md)
@@ -84,5 +84,3 @@ The build seeds a fresh database, restores its SQL dump, checks integrity and co
 The checked-in report PDFs are the submitted versions. The Python document builders generate their own report layouts, so use the checked-in PDFs when reviewing the submissions.
 
 **Group 4** · Gordon Chau, Lujun Lyu, Haochen Zhang and Yi Wang
-
-[Project requirements](Group%20Project%20-%20DB.pdf) · [CloudNine case brief](Group%20Project_%20CloudNine%20Systems.pdf)
