@@ -9,7 +9,7 @@ CloudNine rents shared compute, block storage and network capacity. The database
 | Database implementation and 3NF | [DDL](../../sql/milestone2/01_schema.sql) defines the 20 tables. [DML](../../sql/milestone2/02_seed.sql) loads 24,459 rows spanning May through October 2026. See [Schema and normalization](#schema-and-normalization) for the design rationale. |
 | Proposed queries and interpretation | [Q1–Q9 SQL](../../sql/milestone2/03_queries.sql) and [executed results with interpretation](Group4_Query_Evidence.md). |
 | Initial database export | [Populated SQLite SQL dump](../../output/db/Group4_Initial_Export.sql). The submission ZIP in the repository README also includes the populated `.sqlite3` file. |
-| Web interface wireframe | [Download the interactive HTML](Group4_Wireframe.html) and open it locally in a browser. The [PDF report](../../output/pdf/Group4_Milestone2.pdf) includes screenshots of both views on pages 4–5. |
+| Web interface wireframe | [Download the interactive HTML](Group4_Wireframe.html) and open it locally in a browser. The [PDF report](../../output/pdf/Group4_Milestone2.pdf) describes both views in its Web interface mockup section. |
 
 ## Queries in the wireframe
 

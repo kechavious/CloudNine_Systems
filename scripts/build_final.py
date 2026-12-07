@@ -145,7 +145,7 @@ def slides():
 
 def report():
     styles = getSampleStyleSheet()
-    source = (ROOT / "docs/Group4_Final_Analysis.md").read_text()
+    source = (ROOT / "docs/final/Group4_Final_Analysis.md").read_text()
     flow = []
     for line in source.splitlines():
         if line.startswith("# "):
