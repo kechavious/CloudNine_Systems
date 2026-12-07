@@ -16,129 +16,96 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 def slides():
     pdf = Canvas(str(OUT / "Group4_Final_Presentation.pdf"), pagesize=(960, 540), invariant=1)
-    pdf.setTitle("Group 4 | CloudNine Systems | Final Presentation")
-    navy = "#182542"
-    ink = "#223556"
-    muted = "#465975"
-    accent = "#00675E"
+    pdf.setTitle("CloudNine Systems | Group 4")
+    ink = "#202724"
+    muted = "#46544E"
+    accent = "#20624C"
 
-    def text(x, y, content, size=18, color=ink, bold=False):
+    def text(x, y, content, size=22, color=ink, bold=False):
+        font = "Helvetica-Bold" if bold else "Helvetica"
+        assert x + pdf.stringWidth(content, font, size) <= 904, content
         pdf.setFillColor(colors.HexColor(color))
-        pdf.setFont("Helvetica-Bold" if bold else "Helvetica", size)
+        pdf.setFont(font, size)
         pdf.drawString(x, y, content)
-        assert pdf.stringWidth(content, "Helvetica-Bold" if bold else "Helvetica", size) <= 910 - x, content
 
-    def page(number, section, title, subtitle):
-        pdf.setFillColor(colors.HexColor("#F2F5FA"))
-        pdf.rect(0, 0, 960, 540, fill=1, stroke=0)
-        pdf.setFillColor(colors.HexColor(navy))
-        pdf.rect(0, 370, 960, 170, fill=1, stroke=0)
-        text(52, 495, section, 14, "#B3E4DC", True)
-        text(52, 432, title, 41, "#FFFFFF", True)
-        text(53, 396, subtitle, 17, "#E0E8F6")
-        text(52, 29, "CLOUDNINE SYSTEMS  /  CSCI-UA 60  /  GROUP 4", 10, muted, True)
-        text(870, 29, f"{number:02d} / 08", 10, muted)
+    def rule(y):
+        pdf.setStrokeColor(colors.HexColor("#CCD5D0"))
+        pdf.line(56, y, 904, y)
 
-    def card(x, y, width, heading, lines):
-        pdf.setFillColor(colors.white)
-        pdf.roundRect(x, y, width, 95, 9, fill=1, stroke=0)
-        text(x + 17, y + 68, heading, 18, accent, True)
-        for i, line in enumerate(lines):
-            text(x + 17, y + 42 - i * 19, line, 15)
+    def title(heading):
+        text(56, 454, heading, 38, bold=True)
 
-    page(1, "FINAL PROJECT PRESENTATION", "CloudNine Systems",
-         "A database-backed dashboard for cloud operations and billing")
-    text(53, 296, "From a resource request to an issued invoice", 27, ink, True)
-    text(53, 248, "Gordon Chau  /  Lujun Lyu  /  Haochen Zhang  /  Yi Wang", 19, muted)
-    for x, value, label in [(53, "20", "SQLite tables"), (340, "24,459", "synthetic rows"), (645, "9", "analytical queries")]:
-        text(x, 139, value, 43, accent, True)
-        text(x, 108, label, 17, muted)
+    text(56, 414, "CSCI-UA 60  /  Group 4", 18, accent)
+    text(56, 315, "CloudNine Systems", 62, bold=True)
+    text(56, 259, "How a server reservation becomes an invoice", 29)
+    rule(147)
+    text(56, 106, "Gordon Chau, Lujun Lyu, Haochen Zhang, and Yi Wang", 21, muted)
     pdf.showPage()
 
-    page(2, "SYSTEM MODEL", "Four connected domains",
-         "Reservations, physical capacity, usage records and payer obligations")
-    card(52, 237, 419, "Clients and reservations",
-         ["Clients submit reservation items specifying", "resource type, quantity and location."])
-    card(489, 237, 419, "Infrastructure",
-         ["Regions contain zones and data centers.", "Resource states determine available capacity."])
-    card(52, 118, 419, "Deployments and usage",
-         ["Allocations connect items to resources.", "Provisioned services generate usage records."])
-    card(489, 118, 419, "Services and billing",
-         ["Rates price usage. Charge shares appear", "on payer invoices as line items."])
-    text(52, 71, "See the final ERD for the connected model, keys and cardinalities.", 15, muted)
-    pdf.showPage()
-
-    page(3, "DATABASE DESIGN", "History stays queryable",
-         "SQLite stores six months of synthetic activity, May–October 2026")
-    for y, title, detail in [
-        (301, "Derive location", "Resources store their data center. Joins recover the zone and region."),
-        (236, "Preserve operational history", "UTC intervals record state and allocation changes. Supersession links track corrections."),
-        (171, "Derive the payer", "Each charge share references an invoice, which identifies the billing account."),
-        (106, "Protect issued invoices", "SQLite triggers check reconciliation at issuance and prevent later changes."),
+    title("What we built")
+    text(56, 397, "20 SQLite tables, 24,459 synthetic rows, May to October 2026", 21, muted)
+    for y, label, detail in [
+        (325, "Reservation", "What the client requested, including where it had to run"),
+        (260, "Allocation", "Which machine ran it and when it was assigned"),
+        (195, "Usage", "What the service measured and which readings were corrected"),
+        (130, "Invoice", "How the charge was split across paying accounts"),
     ]:
-        text(53, y, title, 19, accent, True)
-        text(53, y-25, detail, 16)
+        text(56, y, label, 24, accent, True)
+        text(256, y, detail, 21)
+        rule(y - 18)
+    text(56, 63, "Nine SQL queries power the Operations and Billing views.", 18, muted)
     pdf.showPage()
 
-    page(4, "OPERATIONS  /  Q1–Q5", "Why location mattered",
-         "Capacity snapshot at 12:00 UTC on September 10, 2026")
-    for y, label, amount, bar in [(283, "Newark", 64, "#00675E"), (223, "Ashburn", 48, "#3D598B")]:
-        text(52, y+7, label, 19, ink, True)
-        pdf.setFillColor(colors.HexColor(bar))
-        pdf.roundRect(180, y, amount*7, 30, 5, fill=1, stroke=0)
-        text(194+amount*7, y+7, f"{amount} free vCPUs", 17)
-    text(52, 147, "Atlas Labs required two eligible Ashburn compute assets. One was available.", 18, ink, True)
-    text(52, 107, "CMP-04 replaced failed host CMP-01 at 00:00 UTC on September 11.", 16)
-    text(52, 80, "The shortage query returned zero outstanding items at the recovery snapshot.", 16)
+    title("Atlas Labs was one assignment short")
+    text(56, 399, "Free compute capacity at noon UTC on September 10, 2026", 21, muted)
+    for y, location, free in [(325, "Newark", 64), (265, "Ashburn", 48)]:
+        text(56, y + 4, location, 23, bold=True)
+        pdf.setFillColor(colors.HexColor(accent))
+        pdf.rect(190, y, 7 * free, 28, fill=1, stroke=0)
+        text(205 + 7 * free, y + 4, f"{free} vCPUs", 21)
+    text(56, 173, "Atlas Labs needed two eligible compute assets in Ashburn. It had one.", 23)
+    text(56, 115, "CMP-04 took over from CMP-01 at 00:00 UTC on September 11.", 20, muted)
     pdf.showPage()
 
-    page(5, "BILLING  /  Q6–Q8", "From usage to payer shares",
-         "Atlas Labs compute usage after the September 11 meter correction")
-    for x, value, label in [(52, "100", "Estimated vCPU-hours"), (341, "120", "Actual vCPU-hours"), (638, "$60.00", "Metered charge before credit")]:
-        text(x, 278, value, 39, accent, True)
-        text(x, 251, label, 16)
-    text(52, 191, "Payer", 16, muted, True)
-    text(581, 191, "Metered share", 16, muted, True)
-    text(763, 191, "Credit share", 16, muted, True)
-    for y, name, charge, credit in [(149, "Atlas Labs Billing", "$36.00", "−$3.60"),
-                                    (107, "Northstar Research Foundation Billing", "$24.00", "−$2.40")]:
-        pdf.setStrokeColor(colors.HexColor("#CDD9EB"))
-        pdf.line(52, y+24, 908, y+24)
-        text(52, y, name, 17)
-        text(581, y, charge, 17)
-        text(763, y, credit, 17)
-    pdf.showPage()
-
-    page(6, "BILLING  /  Q9", "Two charges need review",
-         "Charge reconciliation before invoice issuance")
-    card(52, 219, 418, "Charge 4816  /  Unallocated", ["Posted $68.00  •  Allocated $0.00", "Unallocated balance $68.00"])
-    card(489, 219, 419, "Charge 4727  /  Underallocated", ["Posted $51.50  •  Allocated $50.50", "Unallocated balance $1.00"])
-    text(52, 146, "Both discrepancies are synthetic test cases. Neither reached an issued invoice.", 17)
-    text(52, 102, "The dashboard groups posted amounts by consuming client and invoice amounts by payer.", 16)
-    pdf.showPage()
-
-    page(7, "WEB DEMO", "CloudNine dashboard",
-         "Open the Atlas Labs replacement in Operations, then follow the link to Billing.")
-    pdf.drawImage(str(OUT / "assets/operations.png"), 52, 56, width=568, height=290,
-                  preserveAspectRatio=True, anchor="n")
-    text(648, 316, "Run in Ed Workspaces", 20, accent, True)
-    text(648, 277, "cd ~/CloudNine_Systems", 14, ink, True)
-    text(648, 250, "python3 app.py --host 0.0.0.0", 14, ink, True)
-    text(648, 202, "Open Web Preview on port 8000.", 15)
-    pdf.showPage()
-
-    page(8, "VALIDATION AND SCOPE", "What we verified",
-         "Data restore, query results and the reservation-to-invoice example")
-    for y, title, detail in [
-        (300, "Database restore", "20 tables and 24,459 rows restored with zero integrity violations."),
-        (236, "Scenario checks", "Outage recovery, interval clipping, usage corrections and invoice issuance."),
-        (172, "Demonstration scope", "Read-only dashboard with fixed reporting dates and synthetic activity."),
+    title("How two payers split a $60 charge")
+    text(56, 398, "September 11 compute usage for Atlas Labs", 21, muted)
+    text(56, 334, "100 vCPU-hours estimated", 24)
+    text(490, 334, "120 vCPU-hours after correction", 24, accent, True)
+    text(56, 283, "120 vCPU-hours at $0.50 per vCPU-hour", 22)
+    for x, label in [(56, "Payer"), (545, "Invoice"), (660, "Charge share"), (820, "Credit")]:
+        text(x, 227, label, 17, muted, True)
+    rule(211)
+    for y, payer, invoice, share, credit in [
+        (175, "Atlas Labs Billing", "109", "$36.00", "-$3.60"),
+        (125, "Northstar Research Foundation Billing", "110", "$24.00", "-$2.40"),
     ]:
-        text(52, y, title, 19, accent, True)
-        text(52, y-25, detail, 16)
+        for x, value in [(56, payer), (545, invoice), (660, share), (820, credit)]:
+            text(x, y, value, 20)
+        rule(y - 16)
+    pdf.showPage()
+
+    title("A quick walk through the dashboard")
+    pdf.drawImage(str(OUT / "assets/operations.png"), 56, 87, width=560, height=315,
+                  preserveAspectRatio=True, anchor="w")
+    text(644, 349, "Operations", 24, accent, True)
+    text(644, 315, "Find the Ashburn shortfall", 19)
+    text(644, 289, "and the replacement host.", 19)
+    text(644, 224, "Billing", 24, accent, True)
+    text(644, 190, "Find both payer shares", 19)
+    text(644, 164, "and the reconciliation list.", 19)
+    pdf.showPage()
+
+    title("What we checked")
+    for y, heading, detail in [
+        (337, "Database restore", "All nine query results matched the original build."),
+        (248, "Outage recovery", "The shortfall cleared when the replacement allocation began."),
+        (159, "Invoice issuance", "SQLite blocked issuance while a posted charge was underallocated."),
+    ]:
+        text(56, y, heading, 23, accent, True)
+        text(56, y - 36, detail, 21)
     url = "https://github.com/kechavious/CloudNine_Systems"
-    text(52, 84, url, 16, accent, True)
-    pdf.linkURL(url, (52, 80, 465, 102), relative=0)
+    text(56, 54, url, 17, muted)
+    pdf.linkURL(url, (56, 49, 460, 70), relative=0)
     pdf.showPage()
     pdf.save()
 

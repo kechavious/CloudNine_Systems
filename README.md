@@ -61,6 +61,7 @@ The Atlas Labs example connects both dashboard views. A failed Ashburn asset lea
 - [Final analysis report (PDF)](submissions/final/Group4_Final_Analysis.pdf)
 - [Final ERD (PDF)](submissions/final/Group4_Final_ERD.pdf) and [presentation (PDF)](submissions/final/Group4_Final_Presentation.pdf)
 - [Dashboard entry point](app.py) and [editable analysis source](docs/final/Group4_Final_Analysis.md)
+- [Five-minute presentation plan](docs/final/Presentation_Run_of_Show.md)
 
 ## Verify the database
 
