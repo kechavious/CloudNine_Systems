@@ -1,13 +1,13 @@
 # Group 4 - ERD ownership views
 20 tables; five tables per owner. A: Gordon Chau; B: Lujun Lyu; C: Haochen Zhang; D: Yi Wang.
 Connected overview: every entity appears once, and all cross-domain foreign keys are connected.
-![All 20 entities and relationships](../../output/svg/Group4_ERD_Overview.svg)
-[Zoomable overview PDF](../../output/pdf/Group4_ERD_Overview.pdf)
-[Submission PDF](../../output/pdf/Group4_ERD.pdf) | [Analysis and constraints](Group4_Analysis_Draft.md)
+![All 20 entities and relationships](diagrams/Group4_ERD_Overview.svg)
+[Zoomable overview PDF](../../submissions/milestone1/Group4_ERD_Overview.pdf)
+[Submission PDF](../../submissions/milestone1/Group4_ERD.pdf) | [Analysis and constraints](Group4_Analysis_Draft.md)
 
 ## Gordon Chau (Member A): Clients and reservations
 5 owned tables. Shaded boxes show primary keys of entities owned by another member.
-![Gordon Chau ERD](../../output/svg/Group4_ERD_A.svg)
+![Gordon Chau ERD](diagrams/Group4_ERD_A.svg)
 
 <details>
 <summary>Editable Mermaid source</summary>
@@ -90,7 +90,7 @@ erDiagram
 
 ## Lujun Lyu (Member B): Infrastructure
 5 owned tables. Shaded boxes show primary keys of entities owned by another member.
-![Lujun Lyu ERD](../../output/svg/Group4_ERD_B.svg)
+![Lujun Lyu ERD](diagrams/Group4_ERD_B.svg)
 
 <details>
 <summary>Editable Mermaid source</summary>
@@ -141,7 +141,7 @@ erDiagram
 
 ## Haochen Zhang (Member C): Deployments and usage
 5 owned tables. Shaded boxes show primary keys of entities owned by another member.
-![Haochen Zhang ERD](../../output/svg/Group4_ERD_C.svg)
+![Haochen Zhang ERD](diagrams/Group4_ERD_C.svg)
 
 <details>
 <summary>Editable Mermaid source</summary>
@@ -234,7 +234,7 @@ erDiagram
 
 ## Yi Wang (Member D): Services and billing
 5 owned tables. Shaded boxes show primary keys of entities owned by another member.
-![Yi Wang ERD](../../output/svg/Group4_ERD_D.svg)
+![Yi Wang ERD](diagrams/Group4_ERD_D.svg)
 
 <details>
 <summary>Editable Mermaid source</summary>

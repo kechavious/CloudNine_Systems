@@ -1,85 +1,22 @@
 """Build the initial SQLite export, query evidence, and HTML wireframe."""
 from collections import Counter, defaultdict
 import csv
-from html import escape
 from pathlib import Path
-import re
 import sqlite3
+import sys
 
-if __package__:
-    from .seed_milestone2 import ATLAS, main as seed_main
-else:
-    from seed_milestone2 import ATLAS, main as seed_main
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-ROOT = Path(__file__).resolve().parents[1]
-SQL = ROOT / "sql/milestone2"
+from cloudnine.data import (
+    ATLAS, EXPORT, FOCAL_SHARES, FOCAL_USAGE, PARAMS, ROOT, SQL,
+    connection, queries, query_all,
+)
+from cloudnine.render import render_dashboard, value
+from scripts.seed_milestone2 import main as seed_main
+
 DOCS = ROOT / "docs/milestone2"
-EXPORT = ROOT / "output/db/Group4_Initial_Export.sql"
-PARAMS = {
-    "as_of": "2026-09-10 12:00:00",
-    "from_utc": "2026-05-01 00:00:00",
-    "to_utc": "2026-11-01 00:00:00",
-}
 RECOVERY = "2026-09-11 00:00:00"
-
-FOCAL_USAGE = """
-SELECT c.chargeId AS charge_id, e.quantity AS estimate, u.quantity AS actual,
-       s.billingUnit AS unit, rate.unitPrice AS rate_cents, c.amount AS charge_cents
-FROM deployment d
-JOIN deployment_service ds USING (deploymentId)
-JOIN service s USING (serviceId)
-JOIN usage_record u USING (deploymentServiceId)
-JOIN usage_record e ON e.deploymentServiceId = u.deploymentServiceId
-    AND e.allocationId = u.allocationId AND e.periodStart = u.periodStart
-    AND e.periodEnd = u.periodEnd AND e.recordType = 'estimate'
-JOIN charge c ON c.usageId = u.usageId
-JOIN service_rate rate USING (serviceRateId)
-WHERE d.name = ? AND u.recordType = 'actual' AND s.name = 'Compute'
-  AND u.periodStart = '2026-09-11 00:00:00'
-  AND NOT EXISTS (SELECT 1 FROM usage_record n WHERE n.supersedesUsageId = u.usageId)
-  AND NOT EXISTS (SELECT 1 FROM usage_record n WHERE n.supersedesUsageId = e.usageId);
-"""
-
-FOCAL_SHARES = """
-SELECT c.chargeType AS charge_type, c.chargeId AS charge_id, consuming.name AS consumer,
-       payer.name AS payer_account, i.invoiceId AS invoice_id, i.status,
-       cs.allocatedAmount / 100.0 AS share_usd
-FROM charge_share cs
-JOIN charge c USING (chargeId)
-JOIN invoice i USING (invoiceId)
-JOIN billing_account payer USING (billingAccountId)
-JOIN charge root ON root.chargeId = coalesce(c.adjustmentOfChargeId, c.chargeId)
-JOIN usage_record u ON u.usageId = root.usageId
-JOIN deployment_service ds ON ds.deploymentServiceId = u.deploymentServiceId
-JOIN deployment d USING (deploymentId)
-JOIN reservation r USING (reservationId)
-JOIN client consuming USING (clientId)
-WHERE root.chargeId = ?
-ORDER BY c.chargeId, payer.name;
-"""
-
-
-def connection():
-    db = sqlite3.connect(":memory:")
-    db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys = ON")
-    return db
-
-
-def queries():
-    source = (SQL / "03_queries.sql").read_text()
-    sections = re.split(r"^-- (Q\d+) \| (.+)\n", source, flags=re.M)
-    return {
-        sections[i]: (sections[i + 1], sections[i + 2].strip())
-        for i in range(1, len(sections), 3)
-    }
-
-
-def query_all(db, statements, **filters):
-    return {
-        key: db.execute(sql, PARAMS | filters).fetchall()
-        for key, (_, sql) in statements.items()
-    }
 
 
 def validate(db):
@@ -154,14 +91,6 @@ def check_scenarios(db, statements, results, focal, shares):
            "UPDATE charge SET amount = 0 WHERE chargeId = ?", focal["charge_id"])
 
 
-def value(raw):
-    if raw is None:
-        return "—"
-    if isinstance(raw, float):
-        return f"{raw:,.2f}"
-    return str(raw)
-
-
 def markdown_table(rows, columns=None):
     columns = list(rows[0].keys()) if columns is None else columns
     body = ["| " + " | ".join(column.replace("_", " ") for column in columns) + " |",
@@ -231,108 +160,6 @@ def write_evidence(results, statements, counts, focal, shares):
     lines += ["## Atlas Labs · Invoice line detail", "", markdown_table(shares), "",
               "The -$6.00 credit reuses the original 60/40 split. The two shares sum to -$6.00.", ""]
     (DOCS / "Group4_Query_Evidence.md").write_text("\n".join(lines), encoding="utf-8")
-
-
-def html_table(rows, columns):
-    head = "".join(f"<th scope='col'>{escape(label)}</th>" for _, label in columns)
-    body = "".join("<tr>" + "".join(f"<td>{escape(value(row[key]))}</td>" for key, _ in columns) + "</tr>"
-                   for row in rows)
-    return f"<div class='scroll' tabindex='0'><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
-
-
-def stat(label, number, note):
-    return f"<div class='stat'><span>{label}</span><strong>{number}</strong><small>{note}</small></div>"
-
-
-def bars(rows, first, second, unit):
-    maximum = max(a + b for _, a, b in rows)
-    return "".join(
-        f"<div class='bar-row'><span>{escape(label)}</span>"
-        f"<div class='track' aria-hidden='true'><i style='width:{100 * a / maximum:.3f}%'></i>"
-        f"<i style='width:{100 * b / maximum:.3f}%'></i></div>"
-        f"<small aria-label='{a:g} {unit} {first}, {b:g} {unit} {second}'>{a:g} / {b:g}</small></div>"
-        for label, a, b in rows
-    )
-
-
-def render_dashboard(results, focal, shares):
-    compute_capacity = [r for r in results["Q1"] if r["resource_type"] == "Compute"]
-    capacity_map = sorted(((r["data_center"], r["allocated_vcpu"], r["free_vcpu"])
-                          for r in compute_capacity), key=lambda row: -row[2])
-    downtime = defaultdict(Counter)
-    for row in results["Q4"]:
-        downtime[row["month"]][row["event"]] += row["resource_hours"]
-    posting = defaultdict(Counter)
-    for row in results["Q7"]:
-        for key in ("fees_usd", "credits_usd", "net_usd"):
-            posting[row["posting_month"]][key] += round(row[key] * 100)
-    invoice_total = defaultdict(list)
-    for row in results["Q8"]:
-        invoice_total[row["status"]].append(row)
-    compute_usage = [r for r in results["Q6"] if r["service"] == "Compute"]
-    variance_scale = max((abs(r["variance_pct"]) for r in compute_usage if r["variance_pct"] is not None),
-                         default=0) or 1
-    variance_rows = []
-    for row in compute_usage:
-        percent = row["variance_pct"]
-        if percent is None:
-            bar, label = "", "—"
-        else:
-            direction = "below" if percent < 0 else "above"
-            bar = f"<i class='{direction}' style='width:{50 * abs(percent) / variance_scale:.3f}%'></i>"
-            label = f"{percent:+.2f}%"
-        variance_rows.append(f"<div class='bar-row'><span>{escape(row['month'])}</span>"
-                             f"<div class='track variance' aria-hidden='true'>{bar}</div><small>{label}</small></div>")
-    replacements = [r for r in results["Q5"] if r["client"] == "Atlas Labs"]
-    total_vcpu = sum(r["free_vcpu"] for r in compute_capacity)
-    failure_hours = sum(month["failed"] for month in downtime.values())
-    net = sum(month["net_usd"] for month in posting.values()) / 100
-    credits = sum(month["credits_usd"] for month in posting.values()) / 100
-    month_totals = [{"month": month, **{k: v / 100 for k, v in totals.items()}}
-                    for month, totals in sorted(posting.items())]
-
-    sections = {
-        "OPS_STATS": "".join((
-            stat("Free compute capacity", f"{total_vcpu:,.0f}", "vCPUs · 9 data centers"),
-            stat("Unfulfilled reservation items", str(len(results["Q3"])), "At the selected snapshot"),
-            stat("Failure impact", f"{failure_hours:,.0f} h", "Resource-hours · May–October"),
-        )),
-        "CAPACITY": bars(capacity_map, "allocated", "free", "vCPU"),
-        "DOWNTIME": bars([(month, counts["failed"], counts["maintenance"]) for month, counts in downtime.items()],
-                         "failure", "maintenance", "h"),
-        "RATIOS": html_table(results["Q2"], (("region", "Region"), ("resource_type", "Resource"),
-                                           ("usable_assets", "Usable assets"), ("unavailable_assets", "Unavailable"),
-                                           ("allocation_pct", "Allocated (%)"))),
-        "SHORTFALLS": html_table(results["Q3"], (("client", "Client"), ("requested_location", "Location"),
-                                                ("resource_type", "Resource"), ("requested", "Requested"),
-                                                ("fulfilled", "Fulfilled"), ("shortfall", "Shortfall"))),
-        "REPLACEMENTS": html_table(replacements, (("deployment", "Deployment"), ("resource_pairs", "Replacement"),
-                                                   ("first_replacement_utc", "Start (UTC)"), ("reason", "Cause"))),
-        "BILL_STATS": "".join((
-            stat("Posted net charges", f"${net:,.2f}", "USD · May–October"),
-            stat("Posted credits", f"−${abs(credits):,.2f}", "USD · May–October"),
-            stat("Charges to review", str(len(results["Q9"])), "Draft reconciliation queue"),
-        )),
-        "USAGE": html_table(compute_usage, (("month", "Month"), ("paired_estimate", "Estimated"),
-                                           ("paired_actual", "Actual"), ("variance_pct", "Variance (%)"))),
-        "VARIANCE": "".join(variance_rows),
-        "POSTING": html_table(month_totals, (("month", "Month"), ("fees_usd", "Fees"),
-                                            ("credits_usd", "Credits"), ("net_usd", "Net"))),
-        "INVOICE_SUMMARY": " · ".join(
-            f'{status.title()} ({len(rows)}): ${sum(r["invoice_total_usd"] for r in rows):,.2f}'
-            for status, rows in sorted(invoice_total.items(), reverse=True)
-        ),
-        "FOCAL_TEXT": (f'11 September, Compute: {focal["estimate"]:.0f} vCPU-hours estimated, '
-                       f'{focal["actual"]:.0f} actual · Charge #{focal["charge_id"]}, '
-                       f'${focal["charge_cents"] / 100:,.2f} before credit.'),
-        "SHARES": html_table(shares, (("charge_type", "Line type"), ("payer_account", "Payer account"),
-                                     ("invoice_id", "Invoice"), ("status", "Status"), ("share_usd", "Share (USD)"))),
-        "REVIEW": html_table(results["Q9"], (("charge_id", "Charge"), ("charge_usd", "Charge (USD)"),
-                                           ("allocated_usd", "Allocated"), ("difference_usd", "Difference"),
-                                           ("issue", "Issue"))),
-    }
-    template = (Path(__file__).with_name("milestone2_wireframe.html")).read_text(encoding="utf-8")
-    return re.sub(r"@@([A-Z_]+)@@", lambda match: sections[match.group(1)], template)
 
 
 def main():

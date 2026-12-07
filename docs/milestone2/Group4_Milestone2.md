@@ -6,10 +6,10 @@ CloudNine rents shared compute, block storage and network capacity. The database
 
 | Assignment requirement | Submitted evidence |
 | --- | --- |
-| Database implementation and 3NF | [DDL](../../sql/milestone2/01_schema.sql) defines the 20 tables. [DML](../../sql/milestone2/02_seed.sql) loads 24,459 rows spanning May through October 2026. See [Schema and normalization](#schema-and-normalization) for the design rationale. |
-| Proposed queries and interpretation | [Q1–Q9 SQL](../../sql/milestone2/03_queries.sql) and [executed results with interpretation](Group4_Query_Evidence.md). |
-| Initial database export | [Populated SQLite SQL dump](../../output/db/Group4_Initial_Export.sql). To create a local database file, run `sqlite3 -bail cloudnine.sqlite3 < output/db/Group4_Initial_Export.sql` from the repository root. |
-| Web interface wireframe | [Download the interactive HTML](Group4_Wireframe.html) and open it locally in a browser. The [PDF report](../../output/pdf/Group4_Milestone2.pdf) describes both views in its Web interface mockup section. |
+| Database implementation and 3NF | [DDL](../../database/sql/01_schema.sql) defines the 20 tables. [DML](../../database/sql/02_seed.sql) loads 24,459 rows spanning May through October 2026. See [Schema and normalization](#schema-and-normalization) for the design rationale. |
+| Proposed queries and interpretation | [Q1–Q9 SQL](../../database/sql/03_queries.sql) and [executed results with interpretation](Group4_Query_Evidence.md). |
+| Initial database export | [Populated SQLite SQL dump](../../database/export/Group4_Initial_Export.sql). To create a local database file, run `sqlite3 -bail cloudnine.sqlite3 < database/export/Group4_Initial_Export.sql` from the repository root. |
+| Web interface wireframe | [Download the interactive HTML](Group4_Wireframe.html) and open it locally in a browser. The [PDF report](../../submissions/milestone2/Group4_Milestone2.pdf) describes both views in its Web interface mockup section. |
 
 ## Queries in the wireframe
 
@@ -31,7 +31,7 @@ Two physical choices clarify the implementation:
 - `invoice.issuedAt` is nullable while the invoice is a draft and required on issuance. The DML creates a draft, inserts its shares and then updates eligible invoices to issued.
 - `unitPrice`, `amount` and `allocatedAmount` store integer USD cents. SQL formats monetary outputs in USD. The fixture uses prices in whole cents per billing unit.
 
-Keys, local constraints and issuance triggers run in the database. Triggers block changes to issued invoices, posted charges and shares of charges linked to an issued invoice. Issuance requires a nonempty invoice whose charges are posted and fully allocated. Cross-table audit rules such as time windows, resource capacity and valid rate selection are checked by [the integrity audit](../../sql/milestone2/04_validate.sql) during the build.
+Keys, local constraints and issuance triggers run in the database. Triggers block changes to issued invoices, posted charges and shares of charges linked to an issued invoice. Issuance requires a nonempty invoice whose charges are posted and fully allocated. Cross-table audit rules such as time windows, resource capacity and valid rate selection are checked by [the integrity audit](../../database/sql/04_validate.sql) during the build.
 
 ## Data design
 
@@ -52,17 +52,17 @@ From the repository root, run the following to restore the export into a fresh i
 
 ```sh
 sqlite3 -bail :memory: <<'SQL'
-.read output/db/Group4_Initial_Export.sql
+.read database/export/Group4_Initial_Export.sql
 PRAGMA foreign_key_check;
 PRAGMA integrity_check;
-.read sql/milestone2/04_validate.sql
+.read database/sql/04_validate.sql
 .headers on
 .mode column
 .parameter init
 .parameter set :as_of "'2026-09-10 12:00:00'"
 .parameter set :from_utc "'2026-05-01 00:00:00'"
 .parameter set :to_utc "'2026-11-01 00:00:00'"
-.read sql/milestone2/03_queries.sql
+.read database/sql/03_queries.sql
 SQL
 ```
 
@@ -70,7 +70,7 @@ The foreign key and business checks return zero rows. The database integrity che
 
 ## Design and build references
 
-- [Milestone 1 ERD](../../output/pdf/Group4_ERD.pdf)
+- [Milestone 1 ERD](../../submissions/milestone1/Group4_ERD.pdf)
 - [Analysis and business rules](../milestone1/Group4_Analysis_Draft.md)
 - [Team responsibilities](../milestone1/Group4_Team_Statement.md)
 - [Reproducible build script](../../scripts/build_milestone2.py)

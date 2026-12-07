@@ -12,9 +12,9 @@ from reportlab.graphics import renderPDF
 from svglib.svglib import svg2rlg
 ROOT=Path(__file__).resolve().parents[1]
 FINAL = '--final' in sys.argv
-DOC=ROOT/'docs/milestone1'; OUT=ROOT/'output/pdf'; TMP=ROOT/'tmp/pdfs'
+DOC=ROOT/'docs/milestone1'; OUT=ROOT/'submissions/milestone1'; TMP=ROOT/'tmp/pdfs'
 if FINAL:
- DOC=TMP/'final_metadata'; OUT=ROOT/'output/final'
+ DOC=TMP/'final_metadata'; OUT=ROOT/'submissions/final'
 for p in (DOC,OUT,TMP): p.mkdir(parents=True,exist_ok=True)
 # field:type; arrows identify the referenced PK; ? means nullable.
 raw={'Clients and people': {'client': 'clientId:int '
@@ -71,7 +71,7 @@ for module,tables in raw.items():
    schema[name].append(dict(name=field,type=desc.split()[0].rstrip('?'),pk='PK' in desc,fk=target,nullable='?' in f,unique=(name,field) in unique_attributes))
 if FINAL:
  db = sqlite3.connect(':memory:')
- db.executescript((ROOT/'sql/milestone2/01_schema.sql').read_text())
+ db.executescript((ROOT/'database/sql/01_schema.sql').read_text())
  tables = {name for (name,) in db.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
  assert tables == set(schema)
  for name in schema:
@@ -192,8 +192,8 @@ def graph(names,overview=False):
 (TMP/'overview.dot').write_text(graph(list(schema),True))
 for member,(_,names) in views.items():
  (TMP/f'owner_{member}.dot').write_text(graph(names))
-node="""const fs=require('fs'); const {instance}=require('/Users/kangzhengzou/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/@viz-js/viz'); (async()=>{const v=await instance();for(const file of ['overview','owner_A','owner_B','owner_C','owner_D']){const p=process.argv[1]+'/'+file;fs.writeFileSync(p+'.svg',v.renderString(fs.readFileSync(p+'.dot','utf8'),{format:'svg'}));}})();"""
-subprocess.run(['/Users/kangzhengzou/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node','-e',node,str(TMP)],check=True)
+node="""const fs=require('fs'); const {instance}=require('@viz-js/viz'); (async()=>{const v=await instance();for(const file of ['overview','owner_A','owner_B','owner_C','owner_D']){const p=process.argv[1]+'/'+file;fs.writeFileSync(p+'.svg',v.renderString(fs.readFileSync(p+'.dot','utf8'),{format:'svg'}));}})();"""
+subprocess.run(['node','-e',node,str(TMP)],cwd=ROOT,check=True)
 # Place labels on the actual orthogonal routes, including recursive relationships.
 # Graphviz's default ortho label coordinates can float away from the line.
 from reportlab.pdfbase.pdfmetrics import stringWidth
@@ -268,7 +268,7 @@ for member,(_,names) in views.items():
  svg=(TMP/f'owner_{member}.svg').read_text()
  assert svg.count('class="node"')==len(names)+len(external)+(2 if 'resource_state' in names else 0),member
  assert svg.count('class="edge"')==sum(bool(f['fk']) for name in names for f in schema[name]),member
-svgout=DOC if FINAL else ROOT/'output/svg';svgout.mkdir(parents=True,exist_ok=True)
+svgout=DOC if FINAL else ROOT/'docs/milestone1/diagrams';svgout.mkdir(parents=True,exist_ok=True)
 # The overview contains one node per entity and every FK, including cross-domain links.
 overview=(TMP/'overview.svg').read_text()
 assert overview.count('class="node"')==N
@@ -284,9 +284,9 @@ overview_pdf.drawString(30,30,'PK = primary key | FK = foreign key | ? = nullabl
 overview_pdf.save()
 # Editable owner views render directly on GitHub; each repeats only necessary
 # external keys. The .mmd file remains the full schema with all FK relationships.
-parts=['# Group 4 - ERD ownership views',f'{N} tables; five tables per owner. A: Gordon Chau; B: Lujun Lyu; C: Haochen Zhang; D: Yi Wang.', 'Connected overview: every entity appears once, and all cross-domain foreign keys are connected.', '![All 20 entities and relationships](../../output/svg/Group4_ERD_Overview.svg)', '[Zoomable overview PDF](../../output/pdf/Group4_ERD_Overview.pdf)','[Submission PDF](../../output/pdf/Group4_ERD.pdf) | [Analysis and constraints](Group4_Analysis_Draft.md)','']
+parts=['# Group 4 - ERD ownership views',f'{N} tables; five tables per owner. A: Gordon Chau; B: Lujun Lyu; C: Haochen Zhang; D: Yi Wang.', 'Connected overview: every entity appears once, and all cross-domain foreign keys are connected.', '![All 20 entities and relationships](diagrams/Group4_ERD_Overview.svg)', '[Zoomable overview PDF](../../submissions/milestone1/Group4_ERD_Overview.pdf)','[Submission PDF](../../submissions/milestone1/Group4_ERD.pdf) | [Analysis and constraints](Group4_Analysis_Draft.md)','']
 for member,(title,names) in views.items():
- parts += [f'## {members[member]} (Member {member}): {title}',f'{len(names)} owned tables. Shaded boxes show primary keys of entities owned by another member.',f'![{members[member]} ERD](../../output/svg/Group4_ERD_{member}.svg)','', '<details>', '<summary>Editable Mermaid source</summary>', '', '```mermaid','erDiagram','    direction LR']
+ parts += [f'## {members[member]} (Member {member}): {title}',f'{len(names)} owned tables. Shaded boxes show primary keys of entities owned by another member.',f'![{members[member]} ERD](diagrams/Group4_ERD_{member}.svg)','', '<details>', '<summary>Editable Mermaid source</summary>', '', '```mermaid','erDiagram','    direction LR']
  external=sorted({x['fk'] for name in names for x in schema[name] if x['fk'] and x['fk'] not in names})
  for name in names:
   for field in schema[name]:

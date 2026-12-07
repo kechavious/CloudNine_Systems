@@ -10,7 +10,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "output/final"
+OUT = ROOT / "submissions/final"
 OUT.mkdir(parents=True, exist_ok=True)
 
 

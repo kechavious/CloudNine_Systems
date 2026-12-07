@@ -4,8 +4,8 @@
 
 | Required item | Submission |
 | --- | --- |
-| Group presentation slides (PDF) | [Download the presentation](output/final/Group4_Final_Presentation.pdf) |
-| Final ERD diagram | [Download the final ERD](output/final/Group4_Final_ERD.pdf) |
+| Group presentation slides (PDF) | [Download the presentation](submissions/final/Group4_Final_Presentation.pdf) |
+| Final ERD diagram | [Download the final ERD](submissions/final/Group4_Final_ERD.pdf) |
 | GitHub repository link | [kechavious/CloudNine_Systems](https://github.com/kechavious/CloudNine_Systems) |
 | EdStem repository link | [CloudNine Systems EdStem workspace](https://edstem.org/us/courses/105050/workspaces/p1WLiU83OWHcmzL3CnNzyHbgZmEZtgV7) |
 
@@ -26,7 +26,7 @@ From the repository root, run the following with **Python 3.10+** and **SQLite 3
 python3 app.py
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000). The app loads the checked-in [SQL export](output/db/Group4_Initial_Export.sql) into an in-memory SQLite database and runs the dashboard queries against it.
+Open [the local dashboard](http://127.0.0.1:8000). The app loads the checked-in [SQL export](database/export/Group4_Initial_Export.sql) into an in-memory SQLite database and runs the dashboard queries against it.
 
 For the [Ed workspace](https://edstem.org/us/courses/105050/workspaces/p1WLiU83OWHcmzL3CnNzyHbgZmEZtgV7), run `python3 app.py --host 0.0.0.0 --port 8000` and preview port 8000.
 
@@ -43,23 +43,23 @@ The Atlas Labs example connects both dashboard views. A failed Ashburn asset lea
 
 ### Milestone 1 · Data model and team plan
 
-- [Milestone 1 report (PDF)](output/pdf/Group4_Milestone1.pdf)
-- [Four-domain ERD (PDF)](output/pdf/Group4_ERD.pdf) and [connected overview (PDF)](output/pdf/Group4_ERD_Overview.pdf)
+- [Milestone 1 report (PDF)](submissions/milestone1/Group4_Milestone1.pdf)
+- [Four-domain ERD (PDF)](submissions/milestone1/Group4_ERD.pdf) and [connected overview (PDF)](submissions/milestone1/Group4_ERD_Overview.pdf)
 - [Design analysis](docs/milestone1/Group4_Analysis_Draft.md) and [website and query plan](docs/milestone1/Group4_Website_Plan.md)
 - [Editable ERD and design sources](docs/milestone1/)
 
 ### Milestone 2 · SQLite implementation and query evidence
 
-- [Milestone 2 report (PDF)](output/pdf/Group4_Milestone2.pdf)
+- [Milestone 2 report (PDF)](submissions/milestone2/Group4_Milestone2.pdf)
 - [Implementation notes and restore instructions](docs/milestone2/Group4_Milestone2.md)
-- [Schema](sql/milestone2/01_schema.sql), [seed data](sql/milestone2/02_seed.sql), [nine queries](sql/milestone2/03_queries.sql) and [integrity audit](sql/milestone2/04_validate.sql)
-- [Populated database export (SQL)](output/db/Group4_Initial_Export.sql) and [executed query evidence](docs/milestone2/Group4_Query_Evidence.md)
+- [Schema](database/sql/01_schema.sql), [seed data](database/sql/02_seed.sql), [nine queries](database/sql/03_queries.sql) and [integrity audit](database/sql/04_validate.sql)
+- [Populated database export (SQL)](database/export/Group4_Initial_Export.sql) and [executed query evidence](docs/milestone2/Group4_Query_Evidence.md)
 - [Offline dashboard mockup (HTML)](docs/milestone2/Group4_Wireframe.html). Download and open it in a browser.
 
 ### Final · Database-backed dashboard and analysis
 
-- [Final analysis report (PDF)](output/final/Group4_Final_Analysis.pdf)
-- [Final ERD (PDF)](output/final/Group4_Final_ERD.pdf) and [presentation (PDF)](output/final/Group4_Final_Presentation.pdf)
+- [Final analysis report (PDF)](submissions/final/Group4_Final_Analysis.pdf)
+- [Final ERD (PDF)](submissions/final/Group4_Final_ERD.pdf) and [presentation (PDF)](submissions/final/Group4_Final_Presentation.pdf)
 - [Dashboard entry point](app.py) and [editable analysis source](docs/final/Group4_Final_Analysis.md)
 
 ## Verify the database
@@ -74,13 +74,14 @@ The build seeds a fresh database, restores its SQL dump, checks integrity and co
 
 | Path | Contents |
 | --- | --- |
-| `docs/milestone1/` | ERD sources, analysis draft, team responsibilities and website plan |
-| `docs/milestone2/` | Implementation notes, query evidence and offline mockup |
-| `docs/final/` | Editable final analysis source |
-| `sql/milestone2/` | Schema, seed, dashboard queries and integrity checks |
-| `scripts/` | Data generation, validation, dashboard rendering and document builders |
-| `output/` | Submission PDFs, ERD diagrams, database export and Milestone 2 ZIP |
+| `app.py` | Dashboard launcher |
+| `cloudnine/` | Python dashboard application and HTTP server |
+| `database/sql/` | Schema, seed data, queries and integrity audit |
+| `database/export/` | Restorable SQLite database snapshot |
+| `docs/` | Design sources, ERD diagrams, query evidence and offline mockup |
+| `scripts/` | Data generation, validation and report builders |
+| `submissions/` | PDFs organized by Milestone 1, Milestone 2 and Final |
 
-The checked-in report PDFs are the submitted versions. The Python document builders generate their own report layouts, so use the checked-in PDFs when reviewing the submissions.
+The checked-in PDFs are the submitted versions. To rerun the report builders, use a scratch checkout with ReportLab, svglib, Node.js and `@viz-js/viz` installed. Run `python3 scripts/build_milestone1.py` or `python3 scripts/build_final.py` from that checkout. The builders write PDFs to the submission directories and can replace checked-in copies.
 
 **Group 4** · Gordon Chau, Lujun Lyu, Haochen Zhang and Yi Wang

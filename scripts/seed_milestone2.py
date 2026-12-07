@@ -4,11 +4,15 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import random
 import sqlite3
+import sys
 
-SQL = Path(__file__).resolve().parents[1] / "sql/milestone2"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from cloudnine.data import ATLAS, SQL
+
 START = "2026-05-01 00:00:00"
 PRICE_CHANGE = "2026-08-01 00:00:00"
-ATLAS = "Atlas Analytics / September"
 RAND = random.Random(604)
 
 
