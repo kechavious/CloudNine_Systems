@@ -43,7 +43,7 @@ The Atlas Labs example connects both dashboard views. A failed Ashburn asset lea
 
 ### Milestone 1 · Data model and team plan
 
-- [Team statement (PDF)](output/pdf/Group4_Team_Statement.pdf)
+- [Milestone 1 report (PDF)](output/pdf/Group4_Milestone1.pdf)
 - [Four-domain ERD (PDF)](output/pdf/Group4_ERD.pdf) and [connected overview (PDF)](output/pdf/Group4_ERD_Overview.pdf)
 - [Design analysis (PDF)](output/pdf/Group4_Analysis_Draft.pdf) and [website and query plan](docs/milestone1/Group4_Website_Plan.md)
 - [Editable ERD and design sources](docs/milestone1/)
